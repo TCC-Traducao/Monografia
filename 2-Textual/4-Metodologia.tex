@@ -1,0 +1,367 @@
+Segundo \citeonline{gil2002elaborar}, a pesquisa experimental consistiu na definição de um objeto de estudo, na seleção de variáveis capazes de influenciá-lo e na determinação de formas de controle e observação dos efeitos produzidos por essas variáveis. Com base nessa definição, o presente trabalho caracterizou-se como uma pesquisa de natureza experimental, uma vez que modelos de tradução automática neural baseados na arquitetura Transformer foram comparados e submetidos a diferentes cenários e bases de dados.
+
+Além disso, de acordo com \citeonline{da2002apostila}, a pesquisa quantitativa utilizou linguagem matemática para descrever fenômenos e analisar relações entre variáveis. Nesse contexto, este trabalho também possuiu caráter quantitativo, pois os modelos foram avaliados por meio de métricas como BLEU, BERTScore e chrF, bem como por medidas de eficiência computacional, obtidas a partir de experimentos controlados.
+
+
+\section{Modelos}
+
+Nesta seção foram descritas as principais características dos modelos selecionados para comparação na tarefa de tradução automática, incluindo informações como tamanho, finalidade e forma de acesso.
+
+A seguir, foram apresentados os modelos utilizados neste trabalho, bem como suas respectivas configurações e locais para obtenção:
+
+\begin{itemize}
+    \item \textbf{MarianMT}: O modelo utilizado foi o \textit{opus-mt-tc-big-en-pt}, com aproximadamente 0,2 bilhões de parâmetros. Tratou-se de um modelo específico para tradução do inglês para o português. O seguinte \href{https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-pt}{link} direcionou para a plataforma \textit{Hugging Face}, onde o modelo pôde ser obtido para uso local.
+
+    \item \textbf{M2M-100}: O modelo utilizado foi o \textit{m2m100\_418M}, com aproximadamente 0,4 bilhões de parâmetros. Diferentemente do MarianMT, esse modelo não requereu a seleção de um par específico de línguas, pois foi projetado para tradução direta entre múltiplos idiomas. O seguinte \href{https://huggingface.co/facebook/m2m100_418M}{link} redirecionou para a plataforma \textit{Hugging Face}, onde o modelo pôde ser obtido para uso local.
+
+    \item \textbf{NLLB}: O modelo utilizado foi o \textit{nllb-200-distilled-600M}, com aproximadamente 0,6 bilhões de parâmetros. Assim como o M2M-100, esse modelo permitiu tradução direta entre múltiplas línguas, sem a necessidade de uma língua intermediária. O seguinte \href{https://huggingface.co/facebook/nllb-200-distilled-600M}{link} redirecionou para a plataforma \textit{Hugging Face}, onde o modelo pôde ser obtido para uso local.
+
+\end{itemize}
+
+\section{Tipos de texto}
+\label{Text-type}
+Nesta seção foram definidos os tipos de texto utilizados na avaliação dos modelos de tradução automática.
+
+Os textos foram organizados em duas categorias, considerando o tamanho e o domínio do conteúdo, conforme descrito a seguir:
+
+\begin{itemize}
+    \item \textbf{Textos gerais}: textos de domínio conversacional e informal, com média de 6 palavras por sentença;
+
+    \item \textbf{Textos específicos}: textos associados a domínios especializados, como a área de tecnologia da informação, com média de 6 palavras por sentença.
+
+\end{itemize}
+
+
+\section{Métricas de Avaliação}
+
+Nesta seção foram apresentadas as ferramentas utilizadas para o cálculo das métricas BLEU, BERTScore e chrF e para a avaliação das traduções geradas pelos modelos.
+
+\subsection{BLEU}
+
+O cálculo da métrica BLEU, após a geração da tradução pelo modelo, foi realizado utilizando a biblioteca da linguagem Python denominada NLTK (\textit{Natural Language Toolkit}). Essa biblioteca disponibilizou diversas funcionalidades voltadas ao processamento de linguagem natural, incluindo a função \textit{sentence\_bleu}, utilizada para calcular o valor da métrica BLEU em nível de sentença.
+
+Essa função recebeu como entrada uma ou mais sentenças de referência e a sentença gerada pelo modelo, retornando um valor numérico que representou o grau de similaridade entre elas com base em n-gramas.
+
+Além disso, foi utilizado um método de suavização (\textit{smoothing}) para evitar valores nulos em casos de baixa sobreposição entre os n-gramas da sentença gerada e da referência.
+
+Abaixo foi apresentado um exemplo de cálculo da métrica BLEU utilizando a função \textit{sentence\_bleu} da biblioteca NLTK:
+\\
+\\
+\\
+\\
+\\
+\\
+\\
+\\
+\\
+\\
+\\
+\begin{listing}
+\begin{python}
+from nltk.translate.bleu_score import sentence_bleu, SmoothingFunction
+
+referencia = [['Uma', 'raposa', 'pula', 'sobre', 'o', 'cachorro', '.']]
+geradoPeloModelo = ['Uma', 'pula','raposa', 'sobre', 'o', 'cachorro', ',']
+
+smooth = SmoothingFunction().method1
+
+print(sentence_bleu(referencia, geradoPeloModelo, smoothing_function=smooth))
+\end{python}
+\caption{Exemplo de cálculo da métrica BLEU com NLTK}
+\label{code:bleu_example}
+\end{listing}
+
+\subsection{BERTScore}
+
+O cálculo da métrica BERTScore foi realizado utilizando a biblioteca da linguagem Python denominada \textit{bert-score}. Essa biblioteca permitiu calcular a similaridade entre sentenças por meio da comparação de \textit{embeddings} contextuais gerados a partir de modelos pré-treinados.
+
+A função \textit{score} foi responsável por receber como entrada a sentença gerada pelo modelo e a sentença de referência, retornando três medidas principais: precisão, revocação e F1-score. Para este trabalho, foi utilizado o F1-score médio como medida final do BERTScore, por representar um equilíbrio entre precisão e revocação.
+
+Abaixo foi apresentado um exemplo de cálculo da métrica BERTScore utilizando a função \textit{score} da biblioteca \textit{bert-score}:
+
+\begin{listing}
+\begin{python}
+from bert_score import score
+
+geradoPeloModelo = ["O tempo esta congelante hoje."]
+referencia = ["Hoje esta frio."]
+
+PRECISAO, REVOCACAO, F1_SCORE = score(geradoPeloModelo, referencia, lang="pt", verbose=True)
+
+print(F1_SCORE.mean())
+
+\end{python}
+\caption{Exemplo de cálculo da métrica BERTScore com a biblioteca bert-score}
+\label{code:bertscore_example}
+\end{listing}
+
+\subsection{chrF}
+
+Para o cálculo da métrica chrF, foi utilizada a biblioteca da linguagem Python \textit{sacrebleu}. Essa biblioteca possuiu funções para o cálculo de métricas de avaliação de traduções automáticas, entre elas a função \textit{sentence\_chrf}, cujo objetivo foi calcular a métrica chrF a partir da sequência gerada pelo modelo e da sequência de referência.
+
+A função \textit{sentence\_chrf} recebeu dois argumentos: a sequência gerada pelo modelo e a sequência de referência. Como resposta, a função retornou um valor entre 0 e 100, indicando o resultado da métrica chrF.
+
+Abaixo foi apresentado um exemplo de cálculo da métrica chrF utilizando a função \textit{sentence\_chrf} da biblioteca \textit{sacrebleu}:
+\\
+\begin{listing}
+\begin{python}
+import sacrebleu
+
+geradoPeloModelo = "The cat is on the mat."
+referencia = ["The cat is on the mat."]
+
+chrf = sacrebleu.sentence_chrf(geradoPeloModelo, referencia)
+
+print(chrf)
+
+\end{python}
+\caption{Exemplo de cálculo da métrica chrF com a biblioteca sacrebleu}
+\label{code:chrf_example}
+\end{listing}
+
+\section{Ambiente Computacional}
+
+Com o objetivo de garantir um ambiente controlado e uniforme para a comparação entre os modelos de tradução, foi utilizado um computador pessoal que não estava mais em utilização. Esse computador foi responsável pela execução de todos os testes, a fim de garantir condições equivalentes entre os modelos avaliados.
+
+A Tabela \ref{tab:ambiente_computacional} apresenta as especificações do hardware utilizado nos experimentos:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ |p{3cm}|p{3cm}|p{3cm}|p{3cm}| }
+\hline
+\multicolumn{1}{|p{3cm}|}{\centering\textbf{Memória RAM}} & \multicolumn{1}{p{3cm}|}{\centering\textbf{Processador}} & \multicolumn{1}{p{3cm}|}{\centering\textbf{Armazenamento}} & \multicolumn{1}{p{3cm}|}{\centering\textbf{Sistema operacional}} \\
+\hline
+\multicolumn{1}{|p{3cm}|}{\centering 16 GB DDR3 1600MHZ} & \multicolumn{1}{p{3cm}|}{\centering i5 3470} & \multicolumn{1}{p{3cm}|}{\centering SSD 256 GB} & \multicolumn{1}{p{3cm}|}{\centering Debian 13(trixie)} \\
+\hline
+\end{tabular}
+\caption{Especificações do hardware utilizado}
+\label{tab:ambiente_computacional}
+\end{table}
+
+\section{Desempenho Computacional}
+
+Nesta seção foram descritas as métricas e ferramentas utilizadas para avaliação da eficiência computacional dos modelos de tradução, considerando principalmente o uso de CPU, o tempo de execução e o consumo de memória RAM.
+
+\subsection{Uso de CPU}
+
+Neste experimento, foram considerados três indicadores principais relacionados à CPU: o uso médio, o mínimo e o máximo durante a execução da tradução.
+
+Para essas medições, foi utilizada a biblioteca Python \textbf{psutil}, que possui diversas funções auxiliares na recuperação de dados de processos em execução. Abaixo foi apresentado um exemplo da utilização da função \textbf{cpu\_percent}, cujo objetivo foi coletar dados de utilização da CPU em um determinado intervalo de tempo.
+
+Abaixo foi apresentado um exemplo de uso da ferramenta \textit{psutil}:
+
+\begin{listing}
+\begin{python}
+import psutil
+process = psutil.Process(os.getpid())
+samples = []
+while not stop_event.is_set():
+    cpu_usage = process.cpu_percent(interval=0.05)
+    samples.append(cpu_usage)
+
+average_usage = sum(samples) / len(samples) # uso médio
+max_usage = max(samples) # uso máximo
+min_usage = min(samples) # uso mínimo
+
+\end{python}
+\caption{Exemplo de uso da ferramenta \textit{psutil} para verificação do uso de CPU}
+\label{code:hyperfine}
+\end{listing}
+
+
+\subsection{Memória RAM}
+
+Para a análise de memória RAM, foram considerados dois indicadores: o uso médio e o uso máximo (pico) durante a execução da tarefa de tradução. Ambas as métricas de memória foram obtidas por meio da ferramenta \textit{psutil}, assim como na verificação do uso de CPU.
+
+A memória residente do processo foi amostrada em intervalos regulares durante a execução da tradução. O uso médio foi calculado pela média das amostras coletadas, enquanto o pico de memória correspondeu ao maior valor observado. Como os modelos foram avaliados separadamente, cada execução foi iniciada em um novo processo, que carregou apenas o modelo em avaliação e foi encerrado ao final da tradução. Dessa forma, as amostras de memória de um modelo não foram acumuladas nas medições dos demais modelos.
+
+Abaixo foi apresentado um exemplo de uso da ferramenta \textit{psutil} para a medição da memória residente do processo:
+
+\begin{listing}
+\begin{python}
+import psutil
+process = psutil.Process(os.getpid())
+samples = []
+while not stop_event.is_set():
+    memory_usage = process.memory_info().rss
+    samples.append(memory_usage)
+
+memory_average = sum(samples) / len(samples) # uso médio
+memory_peak = max(samples) # pico de memória utilizada
+
+\end{python}
+\caption{Exemplo de uso da ferramenta \textit{psutil} para verificação de uso de memória RAM}
+\label{code:memory}
+\end{listing}
+
+\section{Base de Dados}
+\label{Database}
+Esta seção apresentou as bases de dados utilizadas nos experimentos de avaliação dos modelos de tradução automática.
+
+\subsection{Textos Conversacionais e Informais}
+
+Para a composição da base de textos conversacionais e informais, foi utilizado o repositório OPUS (\textit{Open Parallel Corpus}), mais especificamente o conjunto de dados \textit{OpenSubtitles v2024}, contendo pares de tradução entre inglês e português brasileiro.
+
+Essa base é composta majoritariamente por diálogos extraídos de legendas de filmes e séries, sendo adequada para representar linguagem informal e conversacional.
+
+A base de dados pode ser acessada por meio do seguinte \href{https://opus.nlpl.eu/datasets/OpenSubtitles?pair=en&pt-BR}{link}.
+
+A Tabela \ref{tab:OpenSubtitlesv2024} apresenta exemplos de pares de frases presentes na base de dados.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ |>{\centering\arraybackslash}p{6cm}|>{\centering\arraybackslash}p{6cm}| }
+\hline
+\textbf{Frase em inglês} & \textbf{Tradução para português brasileiro} \\
+\hline
+Did you do this, Dr. Ivins? & Você fez isso, Dr. Ivins? \\
+\hline
+Hello, mother. Hello, Bruce. & Olá, mãe. Olá, Bruce. \\
+\hline
+Hello, papa. What are you doing? & Olá, papai. O que você está fazendo? \\
+\hline
+\end{tabular}
+\caption{Exemplo de pares de tradução da base OpenSubtitles v2024}
+\label{tab:OpenSubtitlesv2024}
+\end{table}
+
+
+
+\subsection{Textos Específicos}
+
+Para a avaliação em textos de domínio específico, foram utilizadas bases de dados do repositório OPUS com conteúdos técnicos. Foram selecionados os conjuntos \textit{MDN Web Docs}, referentes à documentação de tecnologias web mantida pela organização Mozilla, e \textit{PHP}, contendo documentação da linguagem de programação PHP.
+
+As bases podem ser acessadas por meio do seguinte \href{https://opus.nlpl.eu/corpora-search/en&pt-BR}{link}.
+
+A Tabela \ref{tab:MDNwebdocs} apresenta exemplos de pares de frases da base \textit{MDN Web Docs}:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{  |>{\centering\arraybackslash}p{6cm}|>{\centering\arraybackslash}p{6cm}| }
+\hline
+\textbf{Frase em inglês} & \textbf{Tradução para português brasileiro} \\
+\hline
+Present, accept, interpret, calculate, repeat & Apresentar, aceitar, interpretar, calcular, repetir \\
+\hline
+The specifics depend on the game. & As especificidades dependem do jogo. \\
+\hline
+Some games drive this cycle by user input. & Alguns jogos guiam este ciclo pela entrada do usuário. \\
+\hline
+\end{tabular}
+\caption{Exemplo de pares de tradução da base MDN Web Docs}
+\label{tab:MDNwebdocs}
+\end{table}
+
+
+A Tabela \ref{tab:PHP} apresenta exemplos de pares de frases da base \textit{PHP}:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{  |>{\centering\arraybackslash}p{6cm}|>{\centering\arraybackslash}p{6cm}| }
+\hline
+\textbf{Frase em inglês} & \textbf{Tradução para português brasileiro} \\
+\hline
+The documentation is stored in the phpdoc module. & A documentação é armazenada no módulo phpdoc. \\
+\hline
+How to help improve the documentation & Como ajudar a melhorar a documentação \\
+\hline
+Classify the bug as "Documentation Problem". & Classifique o problema como "Documentation Problem". \\
+\hline
+\end{tabular}
+\caption{Exemplo de pares de tradução da base PHP}
+\label{tab:PHP}
+\end{table}
+
+\section{Procedimento de Execução}
+
+A Figura \ref{fig:procedimento} demonstra os passos adotados para a realização dos testes e a coleta dos dados.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.7\textwidth]{Imagens/procedimento-v2.pdf}    \caption{\label{fig:procedimento} Procedimento}
+    \legend{Fonte: autor}
+\end{figure}
+
+\subsection{Seleção da base de dados}
+
+Conforme descrito na Seção \ref{Database}, a base de dados utilizada neste trabalho foi a OPUS (Open Parallel Corpus), escolhida por disponibilizar corpora paralelos públicos para diferentes pares de idiomas. A partir dessa base, foram selecionados os conjuntos de textos utilizados nos experimentos, incluindo textos de domínio específico e geral com média de 6 palavras por frase.
+
+\subsection{Seleção dos textos}
+
+Durante o processo de análise dos dados, constatou-se a presença de traduções incorretas e de textos com grande variação de tamanho, o que inviabilizava a utilização direta da base de dados. Dessa forma, tornou-se necessária uma etapa de seleção prévia dos dados, a fim de garantir a correspondência semântica entre os textos originais e suas respectivas traduções.
+
+Para reduzir a subjetividade da seleção, os pares de tradução foram filtrados por meio de um software desenvolvido especificamente para essa finalidade. O procedimento selecionou aleatoriamente os pares e aplicou critérios objetivos: pertencimento a uma das bases definidas, disponibilidade das sentenças em inglês e português brasileiro, correspondência entre cada sentença original e sua referência, ausência de campos vazios ou duplicados e média de aproximadamente seis palavras por sentença. A seleção também eliminou pares que não atendiam a esses critérios, sem priorização manual baseada em julgamento semântico.
+
+Os scripts utilizados no processamento e os 4.000 pares selecionados estão disponíveis no repositório \href{https://github.com/TCC-Traducao}{GitHub do projeto}, garantindo a reprodutibilidade da preparação dos dados e dos experimentos.
+
+A Tabela \ref{tab:samples-quantity} apresenta a relação de pares coletados por domínio.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{4cm}|>{\centering\arraybackslash}p{4cm}|>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Base} & \textbf{Pares coletados} & \textbf{Tipo} \\
+\hline
+PHP & 1000 & Específico \\
+\hline
+MDN\_Web\_Docs & 1000 & Específico \\
+\hline
+OpenSubtitles & 2000 & Geral \\
+\hline
+\end{tabular}
+\caption{Relação dos pares coletados por domínio}
+\label{tab:samples-quantity}
+\end{table}
+
+
+As Figuras \ref{fig:OpenSubtitles}, \ref{fig:mdn-docs} e \ref{fig:PHP} exemplificam a disposição dos pares selecionados em relação à quantidade de palavras contidas por frase e à quantidade total de frases por base.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Imagens/base-OpenSubtitles-details.pdf}
+    \caption{\label{fig:OpenSubtitles} Base de dados OpenSubtitles}
+    \legend{Fonte: autor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Imagens/base-MDN_Web_Docs-details.pdf}
+    \caption{\label{fig:mdn-docs} Base de dados MDN Web Docs}
+    \legend{Fonte: autor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Imagens/base-php-details.pdf}
+    \caption{\label{fig:PHP} Base de dados PHP}
+    \legend{Fonte: autor}
+\end{figure}
+
+\subsection{Tradução gerada e métricas}
+
+Após a seleção e a limpeza dos dados, cada modelo de tradução foi executado no mesmo computador, sob as mesmas configurações de hardware, e recebeu exatamente as mesmas sentenças de entrada em inglês, garantindo condições equivalentes durante os experimentos. As traduções geradas foram então comparadas com suas respectivas traduções de referência em português brasileiro.
+
+Durante o processo de inferência, foram coletadas métricas relacionadas ao desempenho computacional, incluindo utilização de CPU, consumo de memória RAM e tempo de execução. Posteriormente, as traduções geradas foram avaliadas por meio das métricas BLEU, BERTScore e chrF, com o objetivo de analisar a qualidade das traduções produzidas por cada modelo.
+
+
+\section{Análise dos dados}
+
+Esta seção teve como objetivo descrever os procedimentos adotados para a análise dos dados coletados a partir dos experimentos de tradução automática. A análise considerou tanto a qualidade das traduções geradas quanto o desempenho computacional dos modelos avaliados.
+
+\subsection{Comparação entre modelos}
+
+A comparação entre os modelos de tradução foi realizada a partir da utilização de um mesmo conjunto de entradas, composto por pares de sentenças paralelas, sendo o inglês a língua de origem e o português brasileiro a língua de destino. Cada modelo recebeu exatamente as mesmas sentenças de entrada, a fim de garantir a comparabilidade dos resultados.
+
+Para cada sentença de entrada, foi gerada uma tradução por cada modelo avaliado. As saídas produzidas foram então comparadas com as respectivas traduções de referência por meio das métricas BLEU, BERTScore e chrF. Além disso, foram coletadas métricas relacionadas ao desempenho computacional, incluindo uso de memória RAM, utilização de CPU e tempo de execução durante o processo de inferência.
+
+
+\subsection{Análise entre métricas}
+
+Além da análise individual das métricas, este trabalho também investigou a relação entre elas. As métricas BLEU, BERTScore e chrF possuem fundamentos distintos: enquanto o BLEU é baseado na sobreposição de n-gramas, o BERTScore considera similaridade semântica por meio de representações vetoriais, e o chrF avalia correspondências em nível de caracteres. Dessa forma, cada métrica capturou diferentes aspectos da qualidade da tradução.
+
+Para a análise entre as métricas, foi considerado o resultado médio total de todas as execuções de cada modelo, aplicado a cada tipo de base, com o objetivo de verificar como os resultados foram influenciados pelo tipo de texto.
+
+
+
+

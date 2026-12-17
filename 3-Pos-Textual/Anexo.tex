@@ -1,0 +1,56 @@
+Este anexo consolida os apontamentos críticos da revisão da monografia, com foco no que é \textbf{essencial e obrigatório} corrigir antes da entrega final e da defesa perante a banca examinadora. Os pontos críticos também foram marcados em \textcolor{red}{vermelho} ao longo do texto.
+
+\section{Síntese Geral}
+O tema e o recorte de \textit{benchmarking} comparativo entre modelos de tradução neural de pesos abertos (MarianMT, M2M-100 e NLLB) são adequados para um TCC de graduação em Engenharia de Computação. Contudo, na versão atual, o trabalho apresenta \textbf{falhas eliminatórias} de integridade documental e bibliográfica, além de \textbf{lacunas metodológicas e experimentais} que comprometeriam a aprovação na banca.
+
+\section{Falhas Críticas (Correção Obrigatória)}
+
+\begin{enumerate}
+    \item \textbf{Resumo e Abstract pertencentes a outro trabalho:} Os arquivos \texttt{1-Pre-Textual/Resumo.tex} e \texttt{1-Pre-Textual/Abstract.tex} ainda contêm o texto de exemplo do template (sobre classificação facetada e recuperação de informação corporativa). É obrigatório reescrevê-los integralmente com o resumo do seu TCC.
+
+    \item \textbf{Citação atribuída a artigo incompatível (\texttt{xu2309paradigm}):} No capítulo de Trabalhos Correlatos, afirma-se que \texttt{xu2309paradigm} trata da criação de recursos de tradução para cinco línguas de Uganda utilizando MarianMT. Porém, no arquivo \texttt{bibfile.bib}, a chave \texttt{xu2309paradigm} referencia o artigo \textit{``A Paradigm Shift in Machine Translation: Boosting Translation Performance of Large Language Models''} (2023), que trata de LLMs (ALMA/LLaMA-2), e não de MarianMT em línguas de Uganda. É necessário ler o artigo correto, corrigir a referência no \texttt{.bib} ou substituir o trabalho correlato.
+
+    \item \textbf{Viés de seleção e reprodutibilidade na Metodologia:}
+    \begin{itemize}
+        \item O texto anuncia ``quatro categorias'', mas lista apenas duas (textos gerais e textos específicos).
+        \item Os pares foram selecionados ``manualmente'' priorizando frases curtas (~6 palavras por sentença; o texto também confunde ``seis palavras'' com ``seis sentenças''). Isso contradiz o argumento da Introdução de que a vantagem do Transformer é capturar dependências em sequências longas. É preciso assumir isso explicitamente como limitação e justificar o recorte.
+        \item É necessário informar qual tokenizador foi utilizado no cálculo do BLEU (\texttt{sentence\_bleu} do NLTK) e disponibilizar um repositório público (GitHub) com os scripts e os 4.000 pares filtrados.
+    \end{itemize}
+
+    \item \textbf{Anomalia na medição de Memória RAM:} Na Tabela de eficiência computacional, os três modelos (0,2B, 0,4B e 0,6B parâmetros) apresentam praticamente os mesmos valores de memória adicional (~247,3--247,5 MB) e pico (~6,24--6,27 GB). Além disso, o trecho de código de exemplo (\texttt{code:time}) usa uma variável inexistente (\texttt{memory\_samples}) e rotula \texttt{mem\_peak - mem\_before} como ``uso médio''. É obrigatório isolar a execução de cada modelo em processos separados (sem manter outros modelos ou o \texttt{bert-score} carregados no mesmo processo) para medir o consumo real de memória de cada modelo, ou explicar tecnicamente o motivo desse comportamento.
+
+    \item \textbf{Ausência de análise estatística e análise qualitativa de erros nos Resultados:}
+    \begin{itemize}
+        \item Reportar apenas médias (e menção visual a boxplots) não permite afirmar se diferenças pequenas (como 0,218 vs. 0,217 no BLEU específico) são estatisticamente significativas. Recomenda-se incluir desvio padrão/quartis numéricos e um teste estatístico pareado (ex.: Wilcoxon).
+        \item Incluir uma subseção de \textbf{Análise Qualitativa de Erros} com 3 a 5 exemplos reais de frases traduzidas pelos três modelos (especialmente nos corpora de PHP e MDN Web Docs) para explicar \textit{por que} as métricas caem em textos técnicos.
+        \item Discutir o viés da comparação entre um modelo bilíngue especialista (MarianMT \texttt{en-pt}) e modelos massivamente multilíngues (M2M-100 para 100 idiomas e NLLB para 200 idiomas).
+    \end{itemize}
+
+    \item \textbf{Trabalhos Correlatos e Conclusão subdimensionados:}
+    \begin{itemize}
+        \item O capítulo de Trabalhos Correlatos possui apenas 10 linhas. Deve ser expandido com uma análise crítica e uma \textbf{tabela comparativa} relacionando os trabalhos citados ao seu TCC (modelos, idiomas, métricas de qualidade e métricas computacionais).
+        \item A Conclusão deve responder objetivamente a cada um dos 5 objetivos específicos da Introdução e apresentar as limitações (ameaças à validade) do estudo.
+    \end{itemize}
+\end{enumerate}
+
+\section{Redação, Fontes e Uso de I.A.}
+Observa-se forte contraste de estilo entre trechos muito polidos e genéricos no Referencial Teórico (com repetição excessiva de conectivos padrão e citação repetida de fontes secundárias como blogs e posts do Medium em vários parágrafos seguidos) e trechos com erros de digitação, concordância e formatação no restante do texto. Recomenda-se:
+\begin{itemize}
+    \item Reescrever os trechos genéricos com linguagem técnica direta e concisa, verificando pessoalmente cada fonte citada;
+    \item Substituir referências de blogs/Medium no Referencial Teórico pelos artigos científicos originais (ex.: Papineni et al. para BLEU, Popović para chrF, Zhang et al. para BERTScore);
+    \item Ajustar os verbos da Metodologia do tempo futuro para o passado;
+    \item Corrigir as referências quebradas (\texttt{\textbackslash ref\{chap:NMT\}}, que aparecem como \texttt{??}) e revisar espaçamentos/ortografia.
+\end{itemize}
+
+\section{Checklist de Sobrevivência para a Defesa}
+\begin{itemize}
+    \item[\textbf{[ ]}] Substituir integralmente \texttt{Resumo.tex} e \texttt{Abstract.tex}.
+    \item[\textbf{[ ]}] Corrigir ou remover a citação \texttt{xu2309paradigm} e revisar todas as referências do \texttt{bibfile.bib}.
+    \item[\textbf{[ ]}] Reexecutar a medição de RAM em processos isolados e corrigir o snippet \texttt{code:time}.
+    \item[\textbf{[ ]}] Adicionar tabela comparativa e lacuna clara em Trabalhos Correlatos.
+    \item[\textbf{[ ]}] Adicionar desvio padrão/teste estatístico e exemplos qualitativos de traduções no capítulo de Resultados.
+    \item[\textbf{[ ]}] Passar a Metodologia para o passado, corrigir ``quatro'' para ``duas'' categorias e detalhar a tokenização/reprodutibilidade.
+    \item[\textbf{[ ]}] Expandir a Conclusão respondendo aos 5 objetivos específicos e listando limitações.
+    \item[\textbf{[ ]}] Remover as marcações de revisão (\texttt{notaorientador} e \texttt{atencao}) após concluir as correções.
+\end{itemize}
+
